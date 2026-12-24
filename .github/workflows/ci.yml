@@ -9,6 +9,7 @@ on:
   merge_group:
     types:
       - checks_requested
+  workflow_dispatch:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -57,7 +58,9 @@ jobs:
       - name: Build package
         run: yarn prepare
 
+  # Pushes to main never run a heavy build, so these two run on pull requests and by hand.
   build-android:
+    if: github.event_name != 'push'
     runs-on: ubuntu-latest
 
     env:
@@ -121,6 +124,7 @@ jobs:
           yarn turbo run build:android --cache-dir="${{ env.TURBO_CACHE_DIR }}"
 
   build-ios:
+    if: github.event_name != 'push'
     runs-on: macos-latest
 
     env:
